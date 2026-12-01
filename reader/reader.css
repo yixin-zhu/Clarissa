@@ -75,6 +75,18 @@ html.bilingual .original {display:block}
 .enclosure h2 {margin:0 0 .8em;color:var(--red)}
 .note-ref {padding:.1em .2em;text-decoration:none;color:var(--red);font:600 .78em/1 var(--sans)}
 .note-ref:hover,.note-ref:focus-visible {text-decoration:underline}
+#note-preview {
+  position:fixed;z-index:4;width:max-content;max-width:min(28rem,calc(100vw - 1rem));
+  max-height:44vh;overflow:auto;overscroll-behavior:contain;
+  padding:.55rem .85rem;border:1px solid var(--line);border-radius:.35rem;
+  background:var(--paper);color:var(--ink);box-shadow:0 .2rem .9rem #0002;
+  font:normal calc(var(--letter-size) * .9)/1.65 var(--serif);text-align:start;
+}
+#note-preview:lang(en) {font-family:Georgia,serif}
+#note-preview > span {display:block}
+#note-preview > span + span {margin-top:.65em}
+#note-preview a {color:var(--red)}
+@media print {#note-preview {display:none}}
 .endnotes {border-top:1px solid var(--line);margin:2.5rem 0 0;padding-top:.7rem}
 .endnotes h2 {font-size:1.25rem}
 .endnotes ol {list-style:decimal;padding-left:1.7rem}
