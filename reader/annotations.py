@@ -1,0 +1,139 @@
+"""Reading apparatus for the published Gutenberg letters. Passage IDs are one-based."""
+
+import re
+from dataclasses import dataclass
+from html import escape
+
+
+# Most original notes occupy one Markdown block. These three continue across blocks.
+NOTE_ENDS = {("V02", "L027", 10): 13, ("V02", "L042", 15): 16, ("V02", "L045", 22): 29}
+
+# Boundaries of documents copied into a numbered letter. Adjacent documents sharing
+# a signature and a new heading in the same source paragraph are grouped together.
+ENCLOSURES = {
+    ("V01", "L004"): [(37, 41, "祖父遗嘱节录")],
+    ("V01", "L022"): [(26, 32, "克拉丽莎致哥哥"), (33, 35, "哥哥的回信")],
+    ("V01", "L024"): [(3, 16, "哥哥的来信与克拉丽莎的答复")],
+    ("V01", "L025"): [(10, 18, "克拉丽莎致母亲"), (21, 29, "母亲的回信"), (36, 38, "父亲的回信")],
+    ("V01", "L029"): [(8, 20, "克拉丽莎致哥哥"), (23, 25, "哥哥的回信"),
+                      (27, 33, "克拉丽莎致姐姐"), (34, 40, "姐姐的回信")],
+    ("V01", "L032"): [(2, 15, "克拉丽莎致伯父"), (16, 23, "伯父的回信"),
+                      (24, 81, "克拉丽莎与安东尼叔叔的往来书信")],
+    ("V01", "L033"): [(2, 12, "克拉丽莎致索尔姆斯"), (13, 23, "索尔姆斯的回信与哥哥的来信")],
+    ("V01", "L041"): [(2, 19, "母亲的来信"), (29, 31, "父亲的来信")],
+    ("V01", "L042"): [(69, 71, "克拉丽莎致哥哥"), (85, 90, "哥哥的回信")],
+    ("V02", "L006"): [(2, 9, "哥哥的来信"), (13, 19, "克拉丽莎的答复")],
+    ("V02", "L007"): [(3, 10, "母亲的封面题字与哥哥的来信"), (11, 17, "克拉丽莎复哥哥")],
+    ("V02", "L008"): [(2, 17, "哥哥的来信")],
+    ("V02", "L009"): [(18, 37, "克拉丽莎致哥哥")],
+    ("V02", "L010"): [(2, 8, "姐姐的来信"), (10, 12, "克拉丽莎致母亲"), (14, 16, "母亲的回信")],
+    ("V02", "L015"): [(9, 13, "索尔姆斯的来信"), (15, 18, "克拉丽莎的答复"),
+                      (21, 27, "赫维姨妈的来信"), (34, 37, "克拉丽莎致伯父")],
+    ("V02", "L016"): [(3, 14, "伯父的来信"), (16, 22, "克拉丽莎的答复")],
+    ("V02", "L017"): [(13, 15, "哥哥的来信"), (17, 23, "克拉丽莎致伯父")],
+    ("V02", "L018"): [(2, 4, "伯父的回信")],
+    ("V02", "L019"): [(49, 52, "克拉丽莎致伯父"), (54, 57, "伯父的回信"),
+                      (59, 63, "克拉丽莎再致伯父"), (66, 69, "伯父的回信")],
+    ("V02", "L020"): [(6, 21, "洛夫莱斯的来信"), (23, 25, "克拉丽莎的答复")],
+    ("V02", "L046"): [(22, 33, "多莉·赫维致克拉丽莎")],
+}
+
+NOTE_START = re.compile(r"^\s*(\*{1,2})(?!\*)\s*(?=\S)")
+MARKER = re.compile(r"(?<!\*)\*{1,2}(?!\*)")
+
+
+@dataclass
+class Note:
+    number: int
+    start: int
+    end: int
+    source: int
+    marker: str
+
+
+def collect_notes(letter):
+    notes = []
+    latest = {}
+    for pos, original in enumerate(letter.english, 1):
+        if notes and pos <= notes[-1].end:
+            continue
+        start = NOTE_START.match(original)
+        if start:
+            marker = start[1]
+            source = latest.pop(marker, None)
+            if source is None:
+                raise ValueError(f"{letter.path} p{pos}: original note has no matching reference")
+            end = NOTE_ENDS.get((letter.volume, letter.number, pos), pos)
+            notes.append(Note(len(notes) + 1, pos, end, source, marker))
+        else:
+            for marker in MARKER.findall(original):
+                latest[marker] = pos
+    return notes
+
+
+def mark_references(text, notes, english=False):
+    by_marker = {n.marker: n for n in notes}
+    def replace(match):
+        note = by_marker.pop(match[0], None)
+        if note is None:
+            return match[0]
+        lang = "-en" if english else ""
+        label = f"Original note {note.number}" if english else f"原注 {note.number}"
+        return (f'<sup><a class="note-ref" id="ref-{note.number}{lang}" href="#p{note.start}" '
+                f'aria-label="{label}">[{note.number}]</a></sup>')
+    result = MARKER.sub(replace, text)
+    if by_marker:
+        raise ValueError(f"Missing note reference: {next(iter(by_marker.values()))}")
+    return result
+
+
+DIGITS = "零一二三四五六七八九"
+NUM = "[一二三四五六七八九十百〇零]+"
+CITATION = re.compile(
+    rf"(?P<volume>第{NUM}卷|同卷|本卷)?(?P<refs>第{NUM}(?:封?[、与]第?{NUM})*封(?:书信|信))"
+    r"|(?P<relative>[上下]一封信)|(?P<ibid>同上)"
+)
+
+
+def chinese_number(text):
+    if "百" in text:
+        hundreds, rest = text.split("百")
+        return chinese_number(hundreds) * 100 + chinese_number(rest.lstrip("零〇"))
+    if "十" in text:
+        tens, ones = text.split("十")
+        return (chinese_number(tens) if tens else 1) * 10 + chinese_number(ones)
+    return DIGITS.index(text) if text else 0
+
+
+def link_citations(text, letter, published, previous=None):
+    """Resolve references within editorial text only. Ibid. carries the last cited location."""
+    volume = letter.volume
+    def link(label, target):
+        nonlocal previous
+        previous = target
+        cited = published.get(target)
+        if not cited:
+            return label
+        description = escape(f"{cited.volume_title} · {cited.title}")
+        return f'<a href="../{cited.path}" aria-label="{description}" title="{description}">{label}</a>'
+
+    def resolve(match):
+        nonlocal volume
+        if match["ibid"]:
+            return link(match[0], previous) if previous else match[0]
+        if match["relative"]:
+            n = int(letter.number[1:]) + (1 if match[0][0] == "下" else -1)
+            return link(match[0], (volume, f"L{n:03}"))
+        prefix = match["volume"] or ""
+        if prefix == "同卷" and previous:
+            volume = previous[0]
+        elif prefix.startswith("第"):
+            volume = f"V{chinese_number(prefix[1:-1]):02}"
+        elif prefix == "本卷":
+            volume = letter.volume
+        parts = re.split("([、与])", match["refs"])
+        for i in range(0, len(parts), 2):
+            n = chinese_number(re.search(NUM, parts[i])[0])
+            parts[i] = link((prefix if i == 0 else "") + parts[i], (volume, f"L{n:03}"))
+        return "".join(parts)
+    return CITATION.sub(resolve, escape(text)), previous

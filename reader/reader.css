@@ -70,6 +70,20 @@ footer div {gap:1rem}footer i {font:italic 1.2rem Georgia,serif}
 .original {display:none;color:var(--muted);font:1.04em/1.65 Georgia,serif;white-space:normal}
 html.bilingual .original {display:block}
 .passage .original {margin:0 0 1.6em;padding-left:1em;border-left:2px solid var(--line)}
+.letter-relation,.enclosure h2,.note-back {color:var(--muted);font:500 .92rem/1.6 var(--sans)}
+.enclosure {margin:1.75rem 0;padding-left:clamp(.8rem,3vw,1.45rem);border-left:2px solid var(--line)}
+.enclosure h2 {margin:0 0 .8em;color:var(--red)}
+.note-ref {padding:.1em .2em;text-decoration:none;color:var(--red);font:600 .78em/1 var(--sans)}
+.note-ref:hover,.note-ref:focus-visible {text-decoration:underline}
+.endnotes {border-top:1px solid var(--line);margin:2.5rem 0 0;padding-top:.7rem}
+.endnotes h2 {font-size:1.25rem}
+.endnotes ol {list-style:decimal;padding-left:1.7rem}
+.endnotes li {margin:0 0 1.3rem}
+.endnotes li::marker {color:var(--muted);font-family:var(--sans)}
+.endnotes .passage {font-size:calc(var(--letter-size) * .9)}
+.endnotes .passage p,.endnotes .original {margin:0 0 .45em}
+.endnotes a,.letter-relation a {color:var(--red)}
+.endnotes .passage:target,.note-ref:target {background:var(--soft)}
 pre {white-space:pre-wrap;overflow-wrap:anywhere}
 .turn {margin:2rem 0 3rem;justify-content:space-between;border-top:1px solid var(--line);padding:1rem 0;color:var(--red)}
 [hidden] {display:none!important}

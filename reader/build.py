@@ -5,6 +5,7 @@ import re
 import shutil
 
 import markdown
+from annotations import ENCLOSURES, NOTE_START, collect_notes, link_citations, mark_references
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "_site"
@@ -100,22 +101,75 @@ def home(letters):
     return page("在线阅读", "./", content)
 
 
-def chapter(letter, links):
+def note_text(text, first):
+    if first:
+        text = NOTE_START.sub("", text, count=1)
+    text = re.sub(r"(?<=-)\n[ \t]*", "", text.strip())
+    return re.sub(r"\s*\n\s*", " ", text)
+
+
+def render_notes(letter, notes, published):
+    if not notes:
+        return ""
+    items = []
+    previous = None
+    for note in notes:
+        paragraphs = []
+        for pos in range(note.start, note.end + 1):
+            zh = note_text(letter.chinese[pos-1], pos == note.start)
+            en = note_text(letter.english[pos-1], pos == note.start)
+            zh, previous = link_citations(zh, letter, published, previous)
+            paragraphs.append(f'<div class="passage" id="p{pos}"><p>{zh}</p>'
+                              f'<div class="original" lang="en"><p>{escape(en)}</p></div></div>')
+        items.append(f'<li>{"".join(paragraphs)}<a class="note-back" href="#ref-{note.number}" '
+                     f'aria-label="原注 {note.number}，回到正文">↩ 回到正文</a></li>')
+    return '<aside class="endnotes" aria-labelledby="notes-title"><h2 id="notes-title">原注</h2><ol>' + "".join(items) + '</ol></aside>'
+
+
+def chapter(letter, links, published):
     equal = len(letter.chinese) == len(letter.english)
+    annotated = equal and letter.number != "Front"
+    notes = collect_notes(letter) if annotated else []
+    note_positions = {pos for note in notes for pos in range(note.start, note.end + 1)}
+    by_source = {}
+    for note in notes:
+        by_source.setdefault(note.source, []).append(note)
+    enclosures = ENCLOSURES.get((letter.volume, letter.number), []) if annotated else []
+    starts = {start: label for start, _, label in enclosures}
+    ends = {end for _, end, _ in enclosures}
     sections = []
-    for j, para in enumerate(letter.chinese):
-        en = f'<div class="original" lang="en">{md(letter.english[j])}</div>' if equal else ""
-        sections.append(f'<section class="passage" id="p{j+1}">{md(para)}{en}</section>')
+    for pos, para in enumerate(letter.chinese, 1):
+        if pos in note_positions:
+            continue
+        if pos in starts:
+            sections.append(f'<section class="enclosure" aria-labelledby="enc-{pos}">'
+                            f'<h2 id="enc-{pos}">随信抄录 · {escape(starts[pos])}</h2>')
+        original = letter.english[pos-1] if equal else ""
+        if pos in by_source:
+            para = mark_references(para, by_source[pos])
+            original = mark_references(original, by_source[pos], english=True)
+        en = f'<div class="original" lang="en">{md(original)}</div>' if equal else ""
+        sections.append(f'<section class="passage" id="p{pos}">{md(para)}{en}</section>')
+        if pos in ends:
+            sections.append('</section>')
     if not equal:
         sections.append('<section class="original" lang="en"><h2>英文原文</h2>' +
                         md("\n\n".join(letter.english)) + '</section>')
+    subtitle = escape(letter.subtitle)
+    relationship = ""
+    if annotated:
+        relation = re.search(r"［(答第[^］]+|续第[^］]+|(?:此时)?尚未收到[^］]+)］", letter.subtitle)
+        if relation:
+            subtitle = escape(letter.subtitle.replace(relation[0], "").strip())
+            description, _ = link_citations(relation[1], letter, published)
+            relationship = f'<p class="letter-relation">来信关系 · {description}</p>'
     content = f"""<main class="reading" id="main"><div class="reader-tools" hidden>
 <label><input id="bilingual" type="checkbox"> 英文对照</label>
 <label>字号 <select id="size"><option value="small">小</option><option value="normal" selected>标准</option><option value="large">大</option><option value="wide">特大</option></select></label>
 <label><input id="night" type="checkbox"> 夜间</label></div>
 <article><div class="letter-heading"><p class="volume-label">{letter.volume_title}</p><h1>{escape(letter.title)}</h1>
-<p>{escape(letter.subtitle)}</p><p lang="en" class="original">{escape(letter.english_header)}</p></div>
-{''.join(sections)}</article><nav class="turn" aria-label="翻页">{''.join(links)}</nav></main>"""
+<p>{subtitle}</p>{relationship}<p lang="en" class="original">{escape(letter.english_header)}</p></div>
+{''.join(sections)}{render_notes(letter, notes, published)}</article><nav class="turn" aria-label="翻页">{''.join(links)}</nav></main>"""
     return page(f"{letter.volume_title} · {letter.title}", "../", content, letter.path)
 
 
@@ -123,6 +177,7 @@ def build():
     letters = load_letters()
     if not letters:
         raise ValueError("没有找到中文译稿")
+    published = {(letter.volume, letter.number): letter for letter in letters}
     (OUT / "letters").mkdir(parents=True, exist_ok=True)
     (OUT / "index.html").write_text(home(letters), encoding="utf-8")
     for i, letter in enumerate(letters):
@@ -135,7 +190,7 @@ def build():
                            f'<a href="../{letter.path}">读第一封信</a>']
             if i > 0:
                 front_links.insert(0, f'<a href="../{letters[i-1].path}">上一卷末封</a>')
-            (OUT / front.path).write_text(chapter(front, front_links), encoding="utf-8")
+            (OUT / front.path).write_text(chapter(front, front_links, published), encoding="utf-8")
             links.append(f'<a href="../{front.path}">本卷卷首</a>')
         elif i > 0:
             links.append(f'<a href="../{letters[i-1].path}">上一封</a>')
@@ -146,7 +201,7 @@ def build():
                 links.append(f'<a href="../letters/{following.volume}-Front.html">下一卷 · 卷首</a>')
             else:
                 links.append(f'<a href="../{following.path}">下一封</a>')
-        (OUT / letter.path).write_text(chapter(letter, links), encoding="utf-8")
+        (OUT / letter.path).write_text(chapter(letter, links, published), encoding="utf-8")
     for name in ("reader.css", "reader.js"):
         shutil.copyfile(ROOT / "reader" / name, OUT / name)
 
