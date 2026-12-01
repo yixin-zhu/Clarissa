@@ -52,43 +52,4 @@ if (article) {
     start.href = place;
     start.textContent = "继续阅读";
   }
-  const input = document.querySelector("#query");
-  const results = document.querySelector("#results");
-  document.querySelector(".search").hidden = false;
-  let index;
-  async function search() {
-    const term = input.value.trim().toLowerCase();
-    results.replaceChildren();
-    catalogue.hidden = Boolean(term);
-    if (!term) return;
-    try {
-      index ||= fetch("search.json").then(response => {
-        if (!response.ok) throw Error(response.status);
-        return response.json();
-      });
-      const letters = await index;
-      if (input.value.trim().toLowerCase() !== term) return;
-      const matches = letters.filter(row => [row.title, row.subtitle, row.text].some(value => value.toLowerCase().includes(term)));
-      results.replaceChildren();
-      for (const row of matches) {
-        const link = document.createElement("a");
-        link.href = row.path;
-        link.className = "hit";
-        link.append(row.title + "　" + row.subtitle);
-        const pos = row.text.toLowerCase().indexOf(term);
-        if (pos >= 0) {
-          const snippet = document.createElement("small");
-          snippet.textContent = (pos > 12 ? "…" : "") + row.text.slice(Math.max(0, pos - 12), pos + term.length + 36);
-          link.append(snippet);
-        }
-        results.append(link);
-      }
-      if (!matches.length) results.textContent = "已译书信中未找到相符内容。";
-    } catch {
-      index = null;
-      results.textContent = "搜索暂时无法加载，请从目录选读。";
-      catalogue.hidden = false;
-    }
-  }
-  input.addEventListener("input", search);
 }

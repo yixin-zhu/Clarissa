@@ -4,7 +4,7 @@
 
 **[进入在线阅读](https://yixin-zhu.github.io/Clarissa/)** · [翻译原则](翻译原则.md) · [英文底本来源](Clarissa-Markdown/sources.json)
 
-每封中文稿保存在 `中文译稿/V卷号/L信号.md`，卷号两位、信号三位，与 `Clarissa-Markdown/units/` 的英文单元对应。提交至 main 后，GitHub Actions 会从译稿重新生成目录、阅读页和搜索索引，发布到 GitHub Pages。
+每封中文稿保存在 `中文译稿/V卷号/L信号.md`，卷号两位、信号三位，与 `Clarissa-Markdown/units/` 的英文单元对应。提交至 main 后，GitHub Actions 会从译稿重新生成分卷目录和阅读页，发布到 GitHub Pages。
 
 [译名表](译名表.md) 和 [全书大纲](全书大纲.md) 供译者参考，含人物身份与结局。九卷英文电子文本的来源、拆分方式和特殊信号见[底本说明](Clarissa-Markdown/README.md)。
 

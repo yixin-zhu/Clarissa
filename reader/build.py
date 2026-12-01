@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 from html import escape
-import json
 from pathlib import Path
 import re
 import shutil
@@ -76,7 +75,9 @@ def catalogue(letters):
                         f'<span>{escape(letter.subtitle)}</span></a></li>' for letter in group)
         front = (f'<a href="letters/{volume}-Front.html">卷首 · 序言、人物与书信提要</a>'
                  if (ROOT / "中文译稿" / volume / "00-Front.md").exists() else "")
-        sections.append(f'<section class="volume"><h3>{group[0].volume_title}</h3>{front}<ol>{items}</ol></section>')
+        opened = " open" if volume == letters[0].volume else ""
+        sections.append(f'<details class="volume"{opened}><summary>{group[0].volume_title}</summary>'
+                        f'{front}<ol>{items}</ol></details>')
     return "".join(sections)
 
 
@@ -89,8 +90,7 @@ def home(letters):
 <a class="primary" id="start" href="{first.path}">从第一封读起</a></div>
 <div class="letter-art" aria-hidden="true"><div class="stationery"><span>Miss Clarissa Harlowe</span><em>Harlowe-Place</em></div><div class="envelope"><b>C</b></div></div></section>
 <section id="contents" class="contents"><div class="section-title"><h2>书信目录</h2><p>已译 {len(letters)} 封</p></div>
-<div class="search" hidden><label for="query">检索已译书信</label><input id="query" type="search" placeholder="输入人名、书信或正文中的词句"></div>
-<div id="results" aria-live="polite"></div><div id="catalogue">{catalogue(letters)}</div></section>
+<div id="catalogue">{catalogue(letters)}</div></section>
 <section id="about" class="about"><h2>关于译本</h2><p>这部小说由接连往来的书信组成。中文译稿按英文九卷本的顺序陆续刊出，每封均附英文原文，可在阅读页开启对照。</p>
 <p>本译本使用 AI 辅助翻译。底本采用 Project Gutenberg 九卷电子文本的 GITenberg 镜像。</p>
 <p><a href="{GITHUB}/blob/main/翻译原则.md">翻译原则</a>　<a href="{GITHUB}/blob/main/Clarissa-Markdown/sources.json">底本来源</a>　<a href="{GITHUB}/issues">反馈译文</a></p></section></main>"""
@@ -122,7 +122,6 @@ def build():
         raise ValueError("没有找到中文译稿")
     (OUT / "letters").mkdir(parents=True, exist_ok=True)
     (OUT / "index.html").write_text(home(letters), encoding="utf-8")
-    index = []
     for i, letter in enumerate(letters):
         links = []
         if i > 0:
@@ -139,9 +138,6 @@ def build():
         if i + 1 < len(letters):
             links.append(f'<a href="../{letters[i+1].path}">下一封</a>')
         (OUT / letter.path).write_text(chapter(letter, links), encoding="utf-8")
-        index.append(dict(title=f"{letter.volume_title} · {letter.title}", subtitle=letter.subtitle,
-                          path=letter.path, text=" ".join(letter.chinese)))
-    (OUT / "search.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
     for name in ("reader.css", "reader.js"):
         shutil.copyfile(ROOT / "reader" / name, OUT / name)
 
