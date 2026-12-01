@@ -1,17 +1,22 @@
 from dataclasses import dataclass
+from hashlib import sha256
 from html import escape
 from pathlib import Path
 import re
 import shutil
 
 import markdown
-from annotations import ENCLOSURES, NOTE_START, collect_notes, link_citations, mark_references
+from annotations import ENCLOSURES, collect_notes, link_citations, mark_references, note_text
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "_site"
 BOOK = ROOT / "Clarissa-Markdown" / "units"
 GITHUB = "https://github.com/yixin-zhu/Clarissa"
 VOLUMES = "一二三四五六七八九"
+ASSETS = {
+    name: f"{name}?v={sha256((ROOT / 'reader' / name).read_bytes()).hexdigest()[:12]}"
+    for name in ("reader.css", "reader.js")
+}
 
 
 @dataclass
@@ -59,7 +64,7 @@ def page(title, root, content, letter_path=""):
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} · 克拉丽莎</title>
 <meta name="description" content="塞缪尔·理查逊《克拉丽莎》中文译本，逐封阅读与英汉对照。">
-<link rel="stylesheet" href="{root}reader.css"><script defer src="{root}reader.js"></script></head>
+<link rel="stylesheet" href="{root}{ASSETS['reader.css']}"><script defer src="{root}{ASSETS['reader.js']}"></script></head>
 <body data-letter="{letter_path}"><a class="skip" href="#main">跳至正文</a>
 <header><div class="bar"><a class="brand" href="{root}index.html"><i class="sigil" aria-hidden="true">C</i>克拉丽莎</a>
 <nav aria-label="主导航"><a href="{root}index.html#contents">书信目录</a><a href="{GITHUB}" lang="en">GitHub</a></nav></div></header>
@@ -101,13 +106,6 @@ def home(letters):
     return page("在线阅读", "./", content)
 
 
-def note_text(text, first):
-    if first:
-        text = NOTE_START.sub("", text, count=1)
-    text = re.sub(r"(?<=-)\n[ \t]*", "", text.strip())
-    return re.sub(r"\s*\n\s*", " ", text)
-
-
 def render_notes(letter, notes, published):
     if not notes:
         return ""
@@ -146,8 +144,8 @@ def chapter(letter, links, published):
                             f'<h2 id="enc-{pos}">随信抄录 · {escape(starts[pos])}</h2>')
         original = letter.english[pos-1] if equal else ""
         if pos in by_source:
-            para = mark_references(para, by_source[pos])
-            original = mark_references(original, by_source[pos], english=True)
+            para = mark_references(para, by_source[pos], letter.chinese)
+            original = mark_references(original, by_source[pos], letter.english, english=True)
         en = f'<div class="original" lang="en">{md(original)}</div>' if equal else ""
         sections.append(f'<section class="passage" id="p{pos}">{md(para)}{en}</section>')
         if pos in ends:
@@ -202,7 +200,7 @@ def build():
             else:
                 links.append(f'<a href="../{following.path}">下一封</a>')
         (OUT / letter.path).write_text(chapter(letter, links, published), encoding="utf-8")
-    for name in ("reader.css", "reader.js"):
+    for name in ASSETS:
         shutil.copyfile(ROOT / "reader" / name, OUT / name)
 
 

@@ -92,6 +92,7 @@ function enableNotePreviews(refs) {
       event.preventDefault();
       open(ref, note);
     });
+    ref.removeAttribute("title");
   }
   preview.addEventListener("pointerenter", () => clearTimeout(delay));
   preview.addEventListener("pointerleave", leave);

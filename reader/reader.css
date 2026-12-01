@@ -73,7 +73,7 @@ html.bilingual .original {display:block}
 .letter-relation,.enclosure h2,.note-back {color:var(--muted);font:500 .92rem/1.6 var(--sans)}
 .enclosure {margin:1.75rem 0;padding-left:clamp(.8rem,3vw,1.45rem);border-left:2px solid var(--line)}
 .enclosure h2 {margin:0 0 .8em;color:var(--red)}
-.note-ref {padding:.1em .2em;text-decoration:none;color:var(--red);font:600 .78em/1 var(--sans)}
+.note-ref {display:inline-block;padding:.18em .3em;scroll-margin-block:25vh;text-decoration:none;color:var(--red);font:600 .85em/1 var(--sans)}
 .note-ref:hover,.note-ref:focus-visible {text-decoration:underline}
 #note-preview {
   position:fixed;z-index:4;width:max-content;max-width:min(28rem,calc(100vw - 1rem));

@@ -71,7 +71,14 @@ def collect_notes(letter):
     return notes
 
 
-def mark_references(text, notes, english=False):
+def note_text(text, first):
+    if first:
+        text = NOTE_START.sub("", text, count=1)
+    text = re.sub(r"(?<=-)\n[ \t]*", "", text.strip())
+    return re.sub(r"\s*\n\s*", " ", text)
+
+
+def mark_references(text, notes, paragraphs, english=False):
     by_marker = {n.marker: n for n in notes}
     def replace(match):
         note = by_marker.pop(match[0], None)
@@ -79,8 +86,11 @@ def mark_references(text, notes, english=False):
             return match[0]
         lang = "-en" if english else ""
         label = f"Original note {note.number}" if english else f"原注 {note.number}"
+        tip = note_text(paragraphs[note.start - 1], first=True)
+        if len(tip) > 160 or note.end > note.start:
+            tip = tip[:160].rstrip() + "…"
         return (f'<sup><a class="note-ref" id="ref-{note.number}{lang}" href="#p{note.start}" '
-                f'aria-label="{label}">[{note.number}]</a></sup>')
+                f'aria-label="{label}" title="{escape(tip)}">[{note.number}]</a></sup>')
     result = MARKER.sub(replace, text)
     if by_marker:
         raise ValueError(f"Missing note reference: {next(iter(by_marker.values()))}")
