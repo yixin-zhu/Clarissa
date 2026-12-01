@@ -44,7 +44,8 @@ h1,h2,h3 {font-family:var(--serif);font-weight:600;line-height:1.3}
 .section-title h2,.about h2 {margin:0 0 .65rem;font-size:1.65rem}
 .section-title p,.volume-label {color:var(--muted);font-size:.92rem}
 .volume {border-bottom:1px solid var(--line)}
-.volume summary {cursor:pointer;padding:.85rem .15rem;color:var(--red);font:600 1.1rem/1.5 var(--serif)}
+.volume summary {cursor:pointer;padding:.85rem .15rem;color:var(--red);font:500 1.125rem/1.5 var(--sans);letter-spacing:.08em}
+.volume summary::marker {font-size:.72em}
 .volume summary:hover {background:var(--soft)}
 ol {padding:0;margin:0;list-style:none}
 .volume li + li {border-top:1px solid var(--line)}
