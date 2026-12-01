@@ -47,7 +47,7 @@ if (article) {
   const catalogue = document.querySelector("#catalogue");
   const start = document.querySelector("#start");
   const place = saved("place");
-  if (place && /^letters\/V\d{2}-L\d{3}\.html(?:#p\d+)?$/.test(place)
+  if (place && /^letters\/V\d{2}-(?:L\d{3}|Front)\.html(?:#p\d+)?$/.test(place)
       && [...catalogue.querySelectorAll("a")].some(link => link.getAttribute("href") === place.split("#")[0])) {
     start.href = place;
     start.textContent = "继续阅读";
