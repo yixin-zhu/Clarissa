@@ -89,7 +89,7 @@ def home(letters):
     content = f"""<main id="main" class="home"><section class="hero">
 <div class="intro"><p class="original-title" lang="en">Samuel Richardson</p><h1>克拉丽莎</h1>
 <p class="subtitle" lang="en"><i>Clarissa, or the History of a Young Lady</i></p>
-<p class="byline">塞缪尔·理查逊 著 <span>／</span> 朱奕新 使用 GPT-6.2 Astra 译</p>
+<p class="byline">塞缪尔·理查逊 著 <span>／</span> 朱奕新的GPT-6.2 Astra 译</p>
 <a class="primary" id="start" href="{first.path}">从第一封读起</a></div>
 <div class="letter-art" aria-hidden="true"><div class="stationery"><span>Miss Clarissa Harlowe</span><em>Harlowe-Place</em></div><div class="envelope"><b>C</b></div></div></section>
 <section id="contents" class="contents"><div class="section-title"><h2>书信目录</h2><p>已译 {len(letters)} 封</p></div>
