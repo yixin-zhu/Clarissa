@@ -67,13 +67,17 @@ def page(title, root, content, letter_path=""):
 </body></html>"""
 
 
+def front_description(volume):
+    return "序言、主要人物与书信提要" if volume == "V01" else "书信提要"
+
+
 def catalogue(letters):
     sections = []
     for volume in dict.fromkeys(letter.volume for letter in letters):
         group = [letter for letter in letters if letter.volume == volume]
         items = "".join(f'<li><a href="{letter.path}"><strong>{escape(letter.title)}</strong>'
                         f'<span>{escape(letter.subtitle)}</span></a></li>' for letter in group)
-        front = (f'<a href="letters/{volume}-Front.html">卷首 · 序言、人物与书信提要</a>'
+        front = (f'<a href="letters/{volume}-Front.html">卷首 · {front_description(volume)}</a>'
                  if (ROOT / "中文译稿" / volume / "00-Front.md").exists() else "")
         opened = " open" if volume == letters[0].volume else ""
         sections.append(f'<details class="volume"{opened}><summary>{group[0].volume_title}</summary>'
@@ -124,19 +128,25 @@ def build():
     (OUT / "index.html").write_text(home(letters), encoding="utf-8")
     for i, letter in enumerate(letters):
         links = []
-        if i > 0:
-            links.append(f'<a href="../{letters[i-1].path}">上一封</a>')
         front_file = ROOT / "中文译稿" / letter.volume / "00-Front.md"
         if letter.number == "L001" and front_file.exists():
-            front = Letter(letter.volume, "Front", "卷首", "序言、主要人物与书信提要",
+            front = Letter(letter.volume, "Front", "卷首", front_description(letter.volume),
                            blocks(front_file), blocks(BOOK / letter.volume / front_file.name), "")
             front_links = ['<a href="../index.html#contents">回到书信目录</a>',
                            f'<a href="../{letter.path}">读第一封信</a>']
+            if i > 0:
+                front_links.insert(0, f'<a href="../{letters[i-1].path}">上一卷末封</a>')
             (OUT / front.path).write_text(chapter(front, front_links), encoding="utf-8")
             links.append(f'<a href="../{front.path}">本卷卷首</a>')
+        elif i > 0:
+            links.append(f'<a href="../{letters[i-1].path}">上一封</a>')
         links.append('<a href="../index.html#contents">回到书信目录</a>')
         if i + 1 < len(letters):
-            links.append(f'<a href="../{letters[i+1].path}">下一封</a>')
+            following = letters[i+1]
+            if following.volume != letter.volume and (ROOT / "中文译稿" / following.volume / "00-Front.md").exists():
+                links.append(f'<a href="../letters/{following.volume}-Front.html">下一卷 · 卷首</a>')
+            else:
+                links.append(f'<a href="../{following.path}">下一封</a>')
         (OUT / letter.path).write_text(chapter(letter, links), encoding="utf-8")
     for name in ("reader.css", "reader.js"):
         shutil.copyfile(ROOT / "reader" / name, OUT / name)
