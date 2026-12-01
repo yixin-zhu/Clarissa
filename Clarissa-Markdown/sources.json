@@ -1,0 +1,65 @@
+[
+  {
+    "volume": 1,
+    "gutenberg": "https://www.gutenberg.org/ebooks/9296",
+    "mirror": "https://raw.githubusercontent.com/GITenberg/Clarissa-Harlowe--or-the-history-of-a-young-lady---Volume-1_9296/master/9296-h/9296-h.htm",
+    "sha256": "edf8ef469f718be8c457554ba78c03ecc83f500586a8f54e7ea9b7a1d79716e8",
+    "letter_units": 44
+  },
+  {
+    "volume": 2,
+    "gutenberg": "https://www.gutenberg.org/ebooks/9798",
+    "mirror": "https://raw.githubusercontent.com/GITenberg/Clarissa-Harlowe--or-the-history-of-a-young-lady---Volume-2_9798/master/9798-h/9798-h.htm",
+    "sha256": "63ead3680eb520dcbee167319669949a70746cd82408dc73f200b87644277a52",
+    "letter_units": 48
+  },
+  {
+    "volume": 3,
+    "gutenberg": "https://www.gutenberg.org/ebooks/9881",
+    "mirror": "https://raw.githubusercontent.com/GITenberg/Clarissa-Harlowe--or-the-history-of-a-young-lady---Volume-3_9881/master/9881-h/9881-h.htm",
+    "sha256": "cd2cf52ac2407c966fff7b1ded21745326980e1d2e5c30dfbc3ce345d714703e",
+    "letter_units": 62
+  },
+  {
+    "volume": 4,
+    "gutenberg": "https://www.gutenberg.org/ebooks/10462",
+    "mirror": "https://raw.githubusercontent.com/GITenberg/Clarissa-Harlowe--or-the-history-of-a-young-lady---Volume-4_10462/master/10462-h/10462-h.htm",
+    "sha256": "5c611bd33bda87d4276c093336684c43a2a1b515e8c53fc4d49aa7e92562951d",
+    "letter_units": 55
+  },
+  {
+    "volume": 5,
+    "gutenberg": "https://www.gutenberg.org/ebooks/10799",
+    "mirror": "https://raw.githubusercontent.com/GITenberg/Clarissa-Harlowe--or-the-history-of-a-young-lady---Volume-5_10799/master/10799-h/10799-h.htm",
+    "sha256": "71c02205981d13228a8848b15d26e59e30ef06d3005d2a09ec34cd76a7758a34",
+    "letter_units": 36
+  },
+  {
+    "volume": 6,
+    "gutenberg": "https://www.gutenberg.org/ebooks/11364",
+    "mirror": "https://raw.githubusercontent.com/GITenberg/Clarissa-Harlowe--or-the-history-of-a-young-lady---Volume-6_11364/master/11364-h/11364-h.htm",
+    "sha256": "2b5e92072dfaec020da0eb743dde09c70493dd4d668751f763c6c16a785bd810",
+    "letter_units": 73
+  },
+  {
+    "volume": 7,
+    "gutenberg": "https://www.gutenberg.org/ebooks/11889",
+    "mirror": "https://raw.githubusercontent.com/GITenberg/Clarissa-Harlowe--or-the-history-of-a-young-lady---Volume-7_11889/master/11889-h/11889-h.htm",
+    "sha256": "28a713178d0ce3e007db97196f775192d9e45d1faf196a69a78d90a8d300489a",
+    "letter_units": 85
+  },
+  {
+    "volume": 8,
+    "gutenberg": "https://www.gutenberg.org/ebooks/12180",
+    "mirror": "https://raw.githubusercontent.com/GITenberg/Clarissa-Harlowe--or-the-history-of-a-young-lady---Volume-8_12180/master/12180-h/12180-h.htm",
+    "sha256": "fed6d90c34079568c1439b5fc735f99e5732f5358952ba709ce04afffce335c5",
+    "letter_units": 71
+  },
+  {
+    "volume": 9,
+    "gutenberg": "https://www.gutenberg.org/ebooks/12398",
+    "mirror": "https://raw.githubusercontent.com/GITenberg/Clarissa-Harlowe--or-the-history-of-a-young-lady---Volume-9_12398/master/12398-h/12398-h.htm",
+    "sha256": "b1364862980ac537239883b27d7e6f5e10af103234e92746748a3ec4ba1bc665",
+    "letter_units": 63
+  }
+]
