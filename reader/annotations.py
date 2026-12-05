@@ -36,10 +36,13 @@ ENCLOSURES = {
                       (59, 63, "克拉丽莎再致伯父"), (66, 69, "伯父的回信")],
     ("V02", "L020"): [(6, 21, "洛夫莱斯的来信"), (23, 25, "克拉丽莎的答复")],
     ("V02", "L046"): [(22, 33, "多莉·赫维致克拉丽莎")],
+    ("V03", "L038"): [(2, 21, "多尔曼致洛夫莱斯")],
+    ("V03", "L055"): [(4, 22, "阿拉贝拉先前写下的信")],
+    ("V03", "L059"): [(12, 18, "克拉丽莎答第一封信的节录"), (20, 21, "克拉丽莎答第二封信的节录")],
 }
 
-NOTE_START = re.compile(r"^\s*(\*{1,2})(?!\*)\s*(?=\S)")
-MARKER = re.compile(r"(?<!\*)\*{1,2}(?!\*)")
+NOTE_START = re.compile(r"^\s*(\*{5}|\*{1,2})(?!\*)\s*(?=\S)")
+MARKER = re.compile(r"(?<!\*)(?:\*{5}|\*{1,2})(?!\*)")
 
 
 @dataclass
@@ -80,7 +83,11 @@ def note_text(text, first):
 
 def mark_references(text, notes, paragraphs, english=False):
     by_marker = {n.marker: n for n in notes}
+    # A note belongs to its nearest preceding marker, even within one paragraph.
+    last = {m[0]: m.start() for m in MARKER.finditer(text)}
     def replace(match):
+        if match.start() != last[match[0]]:
+            return match[0]
         note = by_marker.pop(match[0], None)
         if note is None:
             return match[0]
