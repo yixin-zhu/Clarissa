@@ -7,7 +7,11 @@ from html import escape
 
 # Most original notes occupy one Markdown block. Longer notes continue across blocks.
 NOTE_ENDS = {("V02", "L027", 10): 13, ("V02", "L042", 15): 16, ("V02", "L045", 22): 29,
-             ("V04", "L033", 40): 42}
+             ("V04", "L033", 40): 42, ("V05", "L008", 27): 29,
+             ("V05", "L024", 91): 94}
+
+# The forged letter marks consecutive borrowed passages with a single repeated note.
+ADDITIONAL_NOTE_SOURCES = {("V05", "L030", 35): (33,), ("V05", "L030", 60): (58,)}
 
 # Boundaries of documents copied into a numbered letter. Adjacent documents sharing
 # a signature and a new heading in the same source paragraph are grouped together.
@@ -53,9 +57,27 @@ ENCLOSURES = {
     ("V04", "L048"): [(3, 12, "多卡斯抄出的克拉丽莎复信")],
     ("V04", "L049"): [(27, 34, "夏洛特·蒙塔古致洛夫莱斯"), (38, 39, "克拉丽莎致豪小姐的信节录")],
     ("V04", "L053"): [(39, 43, "克拉丽莎致豪小姐的信节录")],
+    ("V05", "L008"): [(14, 39, "克拉丽莎致豪小姐的三封信节录")],
+    ("V05", "L017"): [(40, 43, "克拉丽莎递出房门的信")],
+    ("V05", "L018"): [(2, 9, "洛夫莱斯的第一张便笺"),
+                      (10, 14, "克拉丽莎的答复"),
+                      (15, 25, "洛夫莱斯再致克拉丽莎"),
+                      (26, 31, "克拉丽莎的第二次答复"),
+                      (32, 39, "洛夫莱斯的末一张便笺")],
+    ("V05", "L020"): [(11, 93, "安娜·豪致克拉丽莎（以博蒙特小姐为收信人）"),
+                      (94, 98, "洛夫莱斯拟以克拉丽莎名义所写的回信")],
+    ("V05", "L022"): [(6, 12, "威尔致洛夫莱斯"),
+                      (15, 17, "克拉丽莎托人送出的短笺"),
+                      (22, 28, "克拉丽莎致洛夫莱斯的短笺")],
+    ("V05", "L024"): [(185, 204, "署名汤姆林森的来信"),
+                      (209, 220, "署名贝蒂夫人的来信"),
+                      (221, 228, "署名夏洛特·蒙塔古的来信"),
+                      (248, 258, "署名 M 勋爵的来信")],
+    ("V05", "L030"): [(23, 64, "洛夫莱斯仿豪小姐笔迹所写的信")],
+    ("V05", "L031"): [(3, 5, "洛夫莱斯冒用克拉丽莎名义所写的便笺")],
 }
 
-NOTE_START = re.compile(r"^\s*(\*{5}|\*{3}(?=\s+(?:See\b|见))|\*{1,2})(?!\*)\s*(?=\S)")
+NOTE_START = re.compile(r"^\s*(\*{5}|\*{3}(?=\s+(?:See\b|Ibid\b|见|同上))|\*{1,2})(?!\*)\s*(?=\S)")
 MARKER = re.compile(r"(?<!\*)(?:\*{5}|\*{1,3})(?!\*)")
 
 
@@ -66,6 +88,7 @@ class Note:
     end: int
     source: int
     marker: str
+    additional_sources: tuple = ()
 
 
 def collect_notes(letter):
@@ -81,7 +104,8 @@ def collect_notes(letter):
             if source is None:
                 raise ValueError(f"{letter.path} p{pos}: original note has no matching reference")
             end = NOTE_ENDS.get((letter.volume, letter.number, pos), pos)
-            notes.append(Note(len(notes) + 1, pos, end, source, marker))
+            extra = ADDITIONAL_NOTE_SOURCES.get((letter.volume, letter.number, pos), ())
+            notes.append(Note(len(notes) + 1, pos, end, source, marker, extra))
         else:
             for marker in MARKER.findall(original):
                 latest[marker] = pos
@@ -95,7 +119,7 @@ def note_text(text, first):
     return re.sub(r"\s*\n\s*", " ", text)
 
 
-def mark_references(text, notes, paragraphs, english=False):
+def mark_references(text, notes, paragraphs, english=False, position=None):
     by_marker = {n.marker: n for n in notes}
     # A note belongs to its nearest preceding marker, even within one paragraph.
     last = {m[0]: m.start() for m in MARKER.finditer(text)}
@@ -106,6 +130,8 @@ def mark_references(text, notes, paragraphs, english=False):
         if note is None:
             return match[0]
         lang = "-en" if english else ""
+        if position in note.additional_sources:
+            lang += f"-p{position}"
         label = f"Original note {note.number}" if english else f"原注 {note.number}"
         tip = note_text(paragraphs[note.start - 1], first=True)
         if len(tip) > 160 or note.end > note.start:

@@ -57,8 +57,9 @@ def load_letters():
 
 def md(value):
     # Gutenberg indents some quoted passages that contain a live note reference.
+    value = value.strip("\r\n")
     if value.startswith("    ") and '<a class="note-ref"' in value:
-        value = "\n".join("> " + line.strip() for line in value.splitlines())
+        value = "\n".join("> " + line.strip().replace(">>>", "&gt;&gt;&gt;") for line in value.splitlines())
     return markdown.markdown(value, extensions=["sane_lists", "tables"])
 
 
@@ -119,6 +120,10 @@ def render_notes(letter, notes, published):
         for pos in range(note.start, note.end + 1):
             zh = note_text(letter.chinese[pos-1], pos == note.start)
             en = note_text(letter.english[pos-1], pos == note.start)
+            if (letter.volume, letter.number, note.start) == ("V05", "L024", 91):
+                # The author cites three editorial references inside his own marginal note.
+                for stars, label in (("****", "③"), ("***", "②"), ("**", "①")):
+                    zh, en = zh.replace(stars, label), en.replace(stars, label)
             zh, previous = link_citations(zh, letter, published, previous)
             paragraphs.append(f'<div class="passage" id="p{pos}"><p>{zh}</p>'
                               f'<div class="original" lang="en"><p>{escape(en)}</p></div></div>')
@@ -134,7 +139,8 @@ def chapter(letter, links, published):
     note_positions = {pos for note in notes for pos in range(note.start, note.end + 1)}
     by_source = {}
     for note in notes:
-        by_source.setdefault(note.source, []).append(note)
+        for source in (note.source, *note.additional_sources):
+            by_source.setdefault(source, []).append(note)
     enclosures = ENCLOSURES.get((letter.volume, letter.number), []) if annotated else []
     starts = {start: label for start, _, label in enclosures}
     ends = {end for _, end, _ in enclosures}
@@ -147,8 +153,8 @@ def chapter(letter, links, published):
                             f'<h2 id="enc-{pos}">随信抄录 · {escape(starts[pos])}</h2>')
         original = letter.english[pos-1] if equal else ""
         if pos in by_source:
-            para = mark_references(para, by_source[pos], letter.chinese)
-            original = mark_references(original, by_source[pos], letter.english, english=True)
+            para = mark_references(para, by_source[pos], letter.chinese, position=pos)
+            original = mark_references(original, by_source[pos], letter.english, english=True, position=pos)
         en = f'<div class="original" lang="en">{md(original)}</div>' if equal else ""
         sections.append(f'<section class="passage" id="p{pos}">{md(para)}{en}</section>')
         if pos in ends:
