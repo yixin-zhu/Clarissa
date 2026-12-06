@@ -152,6 +152,8 @@ def chapter(letter, links, published):
             sections.append(f'<section class="enclosure" aria-labelledby="enc-{pos}">'
                             f'<h2 id="enc-{pos}">随信抄录 · {escape(starts[pos])}</h2>')
         original = letter.english[pos-1] if equal else ""
+        if (letter.volume, letter.number, pos) == ("V06", "L012", 3):
+            para, _ = link_citations(para, letter, published)
         if pos in by_source:
             para = mark_references(para, by_source[pos], letter.chinese, position=pos)
             original = mark_references(original, by_source[pos], letter.english, english=True, position=pos)
@@ -165,7 +167,7 @@ def chapter(letter, links, published):
     subtitle = escape(letter.subtitle)
     relationship = ""
     if annotated:
-        relation = re.search(r"［(答第[^］]+|续第[^］]+|(?:此时)?尚未收到[^］]+)］", letter.subtitle)
+        relation = re.search(r"［(答第[^］]+|续第[^］]+|附第[^］]+|第[^］]+封信中所指的来信|(?:此时)?尚未收到[^］]+)］", letter.subtitle)
         if relation:
             subtitle = escape(letter.subtitle.replace(relation[0], "").strip())
             description, _ = link_citations(relation[1], letter, published)
