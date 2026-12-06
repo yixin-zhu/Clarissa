@@ -86,7 +86,7 @@ def catalogue(letters):
     for volume in dict.fromkeys(letter.volume for letter in letters):
         group = [letter for letter in letters if letter.volume == volume]
         items = "".join(f'<li><a href="{letter.path}"><strong>{escape(letter.title)}</strong>'
-                        f'<span>{escape(letter.subtitle)}</span></a></li>' for letter in group)
+                        f'<span>{escape(letter.subtitle.replace("*", ""))}</span></a></li>' for letter in group)
         front = (f'<a href="letters/{volume}-Front.html">卷首 · {front_description(volume)}</a>'
                  if (ROOT / "中文译稿" / volume / "00-Front.md").exists() else "")
         sections.append(f'<details class="volume"><summary>{group[0].volume_title}</summary>'
@@ -152,8 +152,11 @@ def chapter(letter, links, published):
             sections.append(f'<section class="enclosure" aria-labelledby="enc-{pos}">'
                             f'<h2 id="enc-{pos}">随信抄录 · {escape(starts[pos])}</h2>')
         original = letter.english[pos-1] if equal else ""
-        if (letter.volume, letter.number, pos) == ("V06", "L012", 3):
-            para, _ = link_citations(para, letter, published)
+        if (letter.volume, letter.number, pos) in {("V06", "L012", 3), ("V07", "L055", 5),
+                                                  ("V07", "L067", 4), ("V07", "L082", 5)}:
+            para, _ = link_citations(para.lstrip(), letter, published)
+            if (letter.volume, letter.number) == ("V07", "L055"):
+                para = para.replace('V07-L041.html"', 'V07-L041.html#p16"')
         if pos in by_source:
             para = mark_references(para, by_source[pos], letter.chinese, position=pos)
             original = mark_references(original, by_source[pos], letter.english, english=True, position=pos)
@@ -172,12 +175,16 @@ def chapter(letter, links, published):
             subtitle = escape(letter.subtitle.replace(relation[0], "").strip())
             description, _ = link_citations(relation[1], letter, published)
             relationship = f'<p class="letter-relation">来信关系 · {description}</p>'
+    english_header = escape(letter.english_header)
+    if 0 in by_source:
+        subtitle = mark_references(subtitle, by_source[0], letter.chinese, position=0)
+        english_header = mark_references(english_header, by_source[0], letter.english, english=True, position=0)
     content = f"""<main class="reading" id="main"><div class="reader-tools" hidden>
 <label><input id="bilingual" type="checkbox"> 英文对照</label>
 <label>字号 <select id="size"><option value="small">小</option><option value="normal" selected>标准</option><option value="large">大</option><option value="wide">特大</option></select></label>
 <label><input id="night" type="checkbox"> 夜间</label></div>
 <article><div class="letter-heading"><p class="volume-label">{letter.volume_title}</p><h1>{escape(letter.title)}</h1>
-<p>{subtitle}</p>{relationship}<p lang="en" class="original">{escape(letter.english_header)}</p></div>
+<p>{subtitle}</p>{relationship}<p lang="en" class="original">{english_header}</p></div>
 {''.join(sections)}{render_notes(letter, notes, published)}</article><nav class="turn" aria-label="翻页">{''.join(links)}</nav></main>"""
     return page(f"{letter.volume_title} · {letter.title}", "../", content, letter.path)
 

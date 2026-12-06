@@ -93,6 +93,12 @@ ENCLOSURES = {
     ("V06", "L027"): [(9, 22, "署名安东尼·汤姆林森的来信")],
     ("V06", "L028"): [(14, 25, "克拉丽莎的手记")],
     ("V06", "L030"): [(9, 21, "安娜·豪致克拉丽莎")],
+    ("V07", "L014"): [(26, 29, "M 勋爵、萨拉夫人与贝蒂夫人的附言"),
+                      (30, 32, "洛夫莱斯的附言")],
+    ("V07", "L046"): [(16, 28, "克拉丽莎七月十五日的默想")],
+    ("V07", "L069"): [(3, 13, "克拉丽莎致约翰·贝尔福德")],
+    ("V07", "L081"): [(27, 38, "克拉丽莎的默想")],
+    ("V07", "L084"): [(13, 27, "黑丝线缀在信上的默想")],
     ("V06", "L072"): [(25, 29, "安娜·豪写在封套上的话")],
 }
 
@@ -112,7 +118,7 @@ class Note:
 
 def collect_notes(letter):
     notes = []
-    latest = {}
+    latest = {marker: 0 for marker in MARKER.findall(letter.english_header)}
     for pos, original in enumerate(letter.english, 1):
         if notes and pos <= notes[-1].end:
             continue
