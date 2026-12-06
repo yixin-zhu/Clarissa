@@ -5,8 +5,9 @@ from dataclasses import dataclass
 from html import escape
 
 
-# Most original notes occupy one Markdown block. These three continue across blocks.
-NOTE_ENDS = {("V02", "L027", 10): 13, ("V02", "L042", 15): 16, ("V02", "L045", 22): 29}
+# Most original notes occupy one Markdown block. Longer notes continue across blocks.
+NOTE_ENDS = {("V02", "L027", 10): 13, ("V02", "L042", 15): 16, ("V02", "L045", 22): 29,
+             ("V04", "L033", 40): 42}
 
 # Boundaries of documents copied into a numbered letter. Adjacent documents sharing
 # a signature and a new heading in the same source paragraph are grouped together.
@@ -39,10 +40,23 @@ ENCLOSURES = {
     ("V03", "L038"): [(2, 21, "多尔曼致洛夫莱斯")],
     ("V03", "L055"): [(4, 22, "阿拉贝拉先前写下的信")],
     ("V03", "L059"): [(12, 18, "克拉丽莎答第一封信的节录"), (20, 21, "克拉丽莎答第二封信的节录")],
+    ("V04", "L003"): [(52, 65, "洛夫莱斯致贝尔福德的信节录")],
+    ("V04", "L004"): [(27, 77, "洛夫莱斯致贝尔福德的信与宴前嘱咐")],
+    ("V04", "L019"): [(13, 37, "莫登上校致克拉丽莎")],
+    ("V04", "L020"): [(19, 46, "洛夫莱斯致贝尔福德的两封信节录")],
+    ("V04", "L029"): [(25, 32, "豪小姐随信另附的一页")],
+    ("V04", "L032"): [(2, 11, "洛夫莱斯写下的婚产条件")],
+    ("V04", "L033"): [(43, 60, "洛夫莱斯致贝尔福德的四封信节录")],
+    ("V04", "L036"): [(18, 22, "贝尔福德另致洛夫莱斯的信节录")],
+    ("V04", "L043"): [(8, 22, "安东尼·哈洛向豪太太求婚的信"), (152, 165, "豪太太的答复")],
+    ("V04", "L046"): [(21, 41, "洛夫莱斯所写的经过")],
+    ("V04", "L048"): [(3, 12, "多卡斯抄出的克拉丽莎复信")],
+    ("V04", "L049"): [(27, 34, "夏洛特·蒙塔古致洛夫莱斯"), (38, 39, "克拉丽莎致豪小姐的信节录")],
+    ("V04", "L053"): [(39, 43, "克拉丽莎致豪小姐的信节录")],
 }
 
-NOTE_START = re.compile(r"^\s*(\*{5}|\*{1,2})(?!\*)\s*(?=\S)")
-MARKER = re.compile(r"(?<!\*)(?:\*{5}|\*{1,2})(?!\*)")
+NOTE_START = re.compile(r"^\s*(\*{5}|\*{3}(?=\s+(?:See\b|见))|\*{1,2})(?!\*)\s*(?=\S)")
+MARKER = re.compile(r"(?<!\*)(?:\*{5}|\*{1,3})(?!\*)")
 
 
 @dataclass

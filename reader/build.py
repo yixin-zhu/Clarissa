@@ -56,6 +56,9 @@ def load_letters():
 
 
 def md(value):
+    # Gutenberg indents some quoted passages that contain a live note reference.
+    if value.startswith("    ") and '<a class="note-ref"' in value:
+        value = "\n".join("> " + line.strip() for line in value.splitlines())
     return markdown.markdown(value, extensions=["sane_lists", "tables"])
 
 
