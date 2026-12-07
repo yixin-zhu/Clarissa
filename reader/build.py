@@ -125,8 +125,16 @@ def render_notes(letter, notes, published):
                 for stars, label in (("****", "③"), ("***", "②"), ("**", "①")):
                     zh, en = zh.replace(stars, label), en.replace(stars, label)
             zh, previous = link_citations(zh, letter, published, previous)
+            en = escape(en)
+            if (letter.volume, letter.number, pos) in {("V08", "L002", 6), ("V08", "L006", 4)}:
+                # The two enclosures contain numbered inventories. Keep one item per line.
+                zh = re.sub(r"\s+(?=[2-9]\. )", "<br>", zh)
+                en = re.sub(r"\s+(?=[2-9]\. [A-Z])", "<br>", en)
+            if (letter.volume, letter.number, pos) == ("V08", "L055", 12):
+                zh, en = ("<br>".join(escape(line.strip()) for line in text.strip().splitlines())
+                          for text in (letter.chinese[pos-1], letter.english[pos-1]))
             paragraphs.append(f'<div class="passage" id="p{pos}"><p>{zh}</p>'
-                              f'<div class="original" lang="en"><p>{escape(en)}</p></div></div>')
+                              f'<div class="original" lang="en"><p>{en}</p></div></div>')
         items.append(f'<li>{"".join(paragraphs)}<a class="note-back" href="#ref-{note.number}" '
                      f'aria-label="原注 {note.number}，回到正文">↩ 回到正文</a></li>')
     return '<aside class="endnotes" aria-labelledby="notes-title"><h2 id="notes-title">原注</h2><ol>' + "".join(items) + '</ol></aside>'
@@ -153,7 +161,7 @@ def chapter(letter, links, published):
                             f'<h2 id="enc-{pos}">随信抄录 · {escape(starts[pos])}</h2>')
         original = letter.english[pos-1] if equal else ""
         if (letter.volume, letter.number, pos) in {("V06", "L012", 3), ("V07", "L055", 5),
-                                                  ("V07", "L067", 4), ("V07", "L082", 5)}:
+                                                  ("V07", "L067", 4), ("V07", "L082", 5), ("V08", "L043", 21)}:
             para, _ = link_citations(para.lstrip(), letter, published)
             if (letter.volume, letter.number) == ("V07", "L055"):
                 para = para.replace('V07-L041.html"', 'V07-L041.html#p16"')
@@ -169,15 +177,21 @@ def chapter(letter, links, published):
                         md("\n\n".join(letter.english)) + '</section>')
     subtitle = escape(letter.subtitle)
     relationship = ""
+    subtitle_notes = by_source.get(0, [])
     if annotated:
         relation = re.search(r"［(答第[^］]+|续第[^］]+|附第[^］]+|第[^］]+封信中所指的来信|(?:此时)?尚未收到[^］]+)］", letter.subtitle)
         if relation:
             subtitle = escape(letter.subtitle.replace(relation[0], "").strip())
             description, _ = link_citations(relation[1], letter, published)
+            relation_notes = [note for note in subtitle_notes if note.marker in relation[1]]
+            if relation_notes:
+                description = mark_references(description, relation_notes, letter.chinese, position=0)
+                subtitle_notes = [note for note in subtitle_notes if note not in relation_notes]
             relationship = f'<p class="letter-relation">来信关系 · {description}</p>'
     english_header = escape(letter.english_header)
+    if subtitle_notes:
+        subtitle = mark_references(subtitle, subtitle_notes, letter.chinese, position=0)
     if 0 in by_source:
-        subtitle = mark_references(subtitle, by_source[0], letter.chinese, position=0)
         english_header = mark_references(english_header, by_source[0], letter.english, english=True, position=0)
     content = f"""<main class="reading" id="main"><div class="reader-tools" hidden>
 <label><input id="bilingual" type="checkbox"> 英文对照</label>
