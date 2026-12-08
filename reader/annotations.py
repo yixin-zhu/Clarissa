@@ -8,7 +8,7 @@ from html import escape
 # Most original notes occupy one Markdown block. Longer notes continue across blocks.
 NOTE_ENDS = {("V02", "L027", 10): 13, ("V02", "L042", 15): 16, ("V02", "L045", 22): 29,
              ("V04", "L033", 40): 42, ("V05", "L008", 27): 29,
-             ("V05", "L024", 91): 94, ("V08", "L055", 11): 12}
+             ("V05", "L024", 91): 94, ("V08", "L055", 11): 12, ("V09", "L055", 88): 89}
 
 # The forged letter marks consecutive borrowed passages with a single repeated note.
 ADDITIONAL_NOTE_SOURCES = {("V05", "L030", 35): (33,), ("V05", "L030", 60): (58,)}
@@ -93,6 +93,15 @@ ENCLOSURES = {
     ("V06", "L027"): [(9, 22, "署名安东尼·汤姆林森的来信")],
     ("V06", "L028"): [(14, 25, "克拉丽莎的手记")],
     ("V06", "L030"): [(9, 21, "安娜·豪致克拉丽莎")],
+    ("V09", "L012"): [(8, 19, "克拉丽莎致贝尔福德的遗书"), (27, 33, "莫登上校致小詹姆斯·哈洛")],
+    ("V09", "L018"): [(10, 21, "编者略述其余遗书")],
+    ("V09", "L020"): [(17, 28, "小詹姆斯·哈洛复莫登上校")],
+    ("V09", "L023"): [(28, 34, "洛夫莱斯另附的纸条")],
+    ("V09", "L033"): [(14, 97, "克拉丽莎的遗嘱")],
+    ("V09", "L036"): [(7, 23, "编者叙述遗嘱执行经过及往来书信"), (24, 44, "克拉丽莎致洛夫莱斯的遗书")],
+    ("V09", "L042"): [(28, 31, "编者摘述贝尔福德的复信")],
+    ("V09", "L060"): [(14, 21, "洛夫莱斯致莫登上校")],
+    ("V09", "L061"): [(2, 9, "莫登上校致洛夫莱斯"), (13, 17, "洛夫莱斯的答复")],
     ("V08", "L010"): [(24, 35, "克拉丽莎的默想")],
     ("V08", "L015"): [(35, 54, "灵魂的仇敌追猎我时")],
     ("V08", "L018"): [(3, 7, "克拉丽莎致洛夫莱斯")],
@@ -107,8 +116,8 @@ ENCLOSURES = {
     ("V06", "L072"): [(25, 29, "安娜·豪写在封套上的话")],
 }
 
-NOTE_START = re.compile(r"^\s*(\*{5}|\*{3}(?=\s+(?:See\b|Ibid\b|见|同上))|\*{1,2})(?!\*)\s*(?=\S)")
-MARKER = re.compile(r"(?<!\*)(?:\*{5}|\*{1,3})(?!\*)")
+NOTE_START = re.compile(r"^\s*(\*{5,6}(?!\*)|\*{3,4}(?=\s+(?:See\b|Ibid\b|见|同上))|\*{1,2})(?!\*)\s*(?=\S)")
+MARKER = re.compile(r"(?<!\*)\*{1,6}(?!\*)")
 
 
 @dataclass
@@ -198,6 +207,8 @@ def link_citations(text, letter, published, previous=None):
     def link(label, target):
         nonlocal previous
         previous = target
+        if target == ("V09", "L064"):
+            target = ("V09", "L063")  # The copy-text skips LXIII.
         cited = published.get(target)
         if not cited:
             return label

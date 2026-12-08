@@ -73,7 +73,8 @@ This subject is further considered in a letter to the Spectator.*
 
     * A caution that our Blessed Saviour himself gives in the case of the
     eighteen person killed by the fall of the tower of Siloam, Luke xiii. 4.
-    **       Vitiis nemo sine nascitur: optimus ille,
+
+**       Vitiis nemo sine nascitur: optimus ille,
              Qui minimis urgentur.——
 
 'If such a strict poetical justice (proceeds the letter-writer,) as some gentlemen insist upon, were to be observed in this art, there is no manner of reason why it should not be so little observed in Homer, that his Achilles is placed in the greatest point of glory and success, though his character is morally vicious, and only poetically good, if I may use the phrase of our modern critics. The Ænead is filled with innocent unhappy persons. Nisus and Euryalus, Lausus and Pallas, come all to unfortunate ends. The poet takes notice in particular, that in the sacking of Troy, Ripheus fell, who was the most just character among the Trojans:
@@ -81,7 +82,7 @@ This subject is further considered in a letter to the Spectator.*
           '——Cadit & Ripheus, justissimus unus
           Qui fuit in Teucris, & servantissimus æqui.
           Diis aliter visum est.—
-    
+
           'The gods thought fit.—So blameless Ripheus fell,
           Who lov'd fair Justice, and observ'd it well.'
 
@@ -89,7 +90,7 @@ This subject is further considered in a letter to the Spectator.*
 
           '—Nec te tua plurima, Pantheu,
           Labentum pietas, nec Apollinis infula texit.  Æn. II.
-    
+
           'Nor could thy piety thee, Pantheus, save,
           Nor ev'n thy priesthood, from an early grave.'
 
@@ -166,7 +167,11 @@ The more pains have been taken to obviate the objections arising from the notion
 
 For, is not Mr. Lovelace, who could persevere in his villanous views, against the strongest and most frequent convictions and remorses that ever were sent to awaken and reclaim a wicked man—is not this great, this wilful transgressor condignly punished; and his punishment brought on through the intelligence of the very Joseph Leman whom he had corrupted;* and by means of the very woman whom he had debauched**—is not Mr. Belton, who had an uncle's hastened death to answer for***—are not the infamous Sinclair and her wretched partners—and even the wicked servants, who, with their eyes open, contributed their parts to the carrying on of the vile schemes of their respective principals—are they not all likewise exemplarily punished?
 
-* See Letter LVIII. of this volume. ** Ibid. Letter LXI. *** See Vol. VIII. Letter XVI.
+* See Letter LVIII. of this volume.
+
+** Ibid. Letter LXI.
+
+*** See Vol. VIII. Letter XVI.
 
 On the other hand, is not Miss HOWE, for her noble friendship to the exalted lady in her calamities—is not Mr. HICKMAN, for his unexceptionable morals, and integrity of life—is not the repentant and not ungenerous BELFORD—is not the worthy NORTON—made signally happy?
 
@@ -198,13 +203,23 @@ And this father hint was meant to be given, by way of inference, that the man wh
 
 Some have objected to the meekness, to the tameness, as they will have it to be, of Mr. Hickman's character. And yet Lovelace owns, that he rose upon him with great spirit in the interview between them; once, when he thought a reflection was but implied on Miss Howe;* and another time, when he imagined himself treated contemptuously.** Miss Howe, it must be owned, (though not to the credit of her own character,) treats him ludicrously on several occasions. But so she does her mother. And perhaps a lady of her lively turn would have treated as whimsically any man but a Lovelace. Mr. Belford speaks of him with honour and respect.*** So does Colonel Morden.**** And so does Clarissa on every occasion. And all that Miss Howe herself says of him, tends more to his reputation than discredit,***** as Clarissa indeed tells her.******
 
-* See Vol. VII. Letter XXVIII. ** Ibid. *** Ibid. Letter XLVIII. **** See Letter XLVI. of this volume.
+* See Vol. VII. Letter XXVIII.
+
+** Ibid.
+
+*** Ibid. Letter XLVIII.
+
+**** See Letter XLVI. of this volume.
+
+***** See Vol. I. pp. 314–319 and Vol. III. pp. 44–45. [Supplied from the separately edited Postscript, note 54. Pagination is that of the cited edition.]
 
 ****** See Vol. II. Letter XI.
 
 And as to Lovelace's treatment of him, the reader must have observed, that it was his way to treat every man with contempt, partly by way of self-exaltation, and partly to gratify the natural gaiety of his disposition. He says himself to Belford,* 'Thou knowest I love him not, Jack; and whom we love not, we cannot allow a merit to; perhaps not the merit they should be granted.' 'Modest and diffident men,' writes Belford, to Lovelace, in praise of Mr. Hickman, 'wear not soon off those little precisenesses, which the confident, if ever they had them, presently get over.'**
 
-* See Vol. VII. Letter XXVIII. ** Ibid. Letter XLVIII.
+* See Vol. VII. Letter XXVIII.
+
+** Ibid. Letter XLVIII.
 
 But, as Miss Howe treats her mother as freely as she does her lover; so does Mr. Lovelace take still greater liberties with Mr. Belford than he does with Mr. Hickman, with respect to his person, air, and address, as Mr. Belford himself hints to Mr. Hickman.* And yet is he not so readily believed to the discredit of Mr. Belford, by the ladies in general, as he is when he disparages Mr. Hickman. Whence can this particularity arise?
 
@@ -254,7 +269,11 @@ Some there are, and ladies too! who have supposed that the excellencies of the h
 
 She had a pious, a well-read, a not meanly-descended woman for her nurse, who with her milk, as Mrs. Harlowe says,* gave her that nurture which no other nurse could give her. She was very early happy in the conversation-visits of her learned and worthy Dr. Lewen, and in her correspondencies, not with him only, but with other divines mentioned in her last will. Her mother was, upon the whole, a good woman, who did credit to her birth and fortune; and both delighted in her for those improvements and attainments which gave her, and them in her, a distinction that caused it to be said, that when she was out of the family it was considered but as a common family.** She was, moreover, a country lady; and, as we have seen in Miss Howe's character of her,*** took great delight in rural and household employments; though qualified to adorn the brightest circle.
 
-* See Vol. IV. Letter XXVIII. ** See her mother's praises of her to Mrs. Norton, Vol. I. Letter XXXIX. *** See Letter LV. of this volume.
+* See Vol. IV. Letter XXVIII.
+
+** See her mother's praises of her to Mrs. Norton, Vol. I. Letter XXXIX.
+
+*** See Letter LV. of this volume.
 
 It must be confessed that we are not to look for Clarissa's name among the constant frequenters of Ranelagh and Vauxhall, nor among those who may be called Daughters of the card-table. If we do, the character of our heroine may then, indeed, only be justly thought not improbable, but unattainable. But we have neither room in this place, nor inclination, to pursue a subject so invidious. We quit it, therefore, after we have repeated that we know there are some, and we hope there are many, in the British dominions, (or they are hardly any where in the European world,) who, as far as occasion has called upon them to exert the like humble and modest, yet steady and useful, virtues, have reached the perfections of a Clarissa.
 

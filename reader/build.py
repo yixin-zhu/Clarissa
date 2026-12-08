@@ -52,6 +52,13 @@ def load_letters():
             raise ValueError(f"{path} 需要信题、收发信信息和正文")
         letters.append(Letter(volume, path.stem, translated[0][3:], translated[1][4:],
                               translated[2:], original[2:], original[1].lstrip("# ")))
+    for path in sorted((ROOT / "中文译稿").glob("V09/Z*.md")):
+        original = blocks(BOOK / "V09" / path.name)
+        translated = blocks(path)
+        if len(original) != len(translated):
+            raise ValueError(f"{path} 的中英段落数不一致")
+        letters.append(Letter("V09", path.stem, translated[0][3:], translated[1][4:],
+                              translated[2:], original[2:], original[1].lstrip("# ")))
     return letters
 
 
@@ -102,9 +109,9 @@ def home(letters):
 <p class="byline">塞缪尔·理查逊 著 <span>／</span> 朱奕新与GPT-6.2 Astra 译</p>
 <a class="primary" id="start" href="{first.path}">从第一封读起</a></div>
 <div class="letter-art" aria-hidden="true"><div class="stationery"><span>Miss Clarissa Harlowe</span><em>Harlowe-Place</em></div><div class="envelope"><b>C</b></div></div></section>
-<section id="contents" class="contents"><div class="section-title"><h2>书信目录</h2><p>已译 {len(letters)} 封</p></div>
+<section id="contents" class="contents"><div class="section-title"><h2>书信目录</h2><p>已译 {sum(letter.number.startswith("L") for letter in letters)} 封</p></div>
 <div id="catalogue">{catalogue(letters)}</div></section>
-<section id="about" class="about"><h2>关于译本</h2><p>这部小说由接连往来的书信组成。中文译稿按英文九卷本的顺序陆续刊出，每封均附英文原文，可在阅读页开启对照。</p>
+<section id="about" class="about"><h2>关于译本</h2><p>这部小说由接连往来的书信组成。九卷书信依底本顺序收录，末卷另有结语和后记。阅读时可随时开启英文对照。</p>
 <p>本译本使用 AI 辅助翻译。底本采用 Project Gutenberg 九卷电子文本的 GITenberg 镜像。</p>
 <p><a href="{GITHUB}/blob/main/翻译原则.md">翻译原则</a>　<a href="{GITHUB}/blob/main/Clarissa-Markdown/sources.json">底本来源</a>　<a href="{GITHUB}/issues">反馈译文</a></p></section></main>"""
     return page("在线阅读", "./", content)
@@ -157,11 +164,13 @@ def chapter(letter, links, published):
         if pos in note_positions:
             continue
         if pos in starts:
+            label = starts[pos] if starts[pos].startswith("编者") else f"随信抄录 · {starts[pos]}"
             sections.append(f'<section class="enclosure" aria-labelledby="enc-{pos}">'
-                            f'<h2 id="enc-{pos}">随信抄录 · {escape(starts[pos])}</h2>')
+                            f'<h2 id="enc-{pos}">{escape(label)}</h2>')
         original = letter.english[pos-1] if equal else ""
         if (letter.volume, letter.number, pos) in {("V06", "L012", 3), ("V07", "L055", 5),
-                                                  ("V07", "L067", 4), ("V07", "L082", 5), ("V08", "L043", 21)}:
+                                                  ("V07", "L067", 4), ("V07", "L082", 5), ("V08", "L043", 21),
+                                                  ("V09", "L042", 30)}:
             para, _ = link_citations(para.lstrip(), letter, published)
             if (letter.volume, letter.number) == ("V07", "L055"):
                 para = para.replace('V07-L041.html"', 'V07-L041.html#p16"')
@@ -223,14 +232,17 @@ def build():
             (OUT / front.path).write_text(chapter(front, front_links, published), encoding="utf-8")
             links.append(f'<a href="../{front.path}">本卷卷首</a>')
         elif i > 0:
-            links.append(f'<a href="../{letters[i-1].path}">上一封</a>')
+            previous = letters[i-1]
+            label = "上一封" if letter.number.startswith("L") else previous.title
+            links.append(f'<a href="../{previous.path}">{escape(label)}</a>')
         links.append('<a href="../index.html#contents">回到书信目录</a>')
         if i + 1 < len(letters):
             following = letters[i+1]
             if following.volume != letter.volume and (ROOT / "中文译稿" / following.volume / "00-Front.md").exists():
                 links.append(f'<a href="../letters/{following.volume}-Front.html">下一卷 · 卷首</a>')
             else:
-                links.append(f'<a href="../{following.path}">下一封</a>')
+                label = "下一封" if following.number.startswith("L") else following.title
+                links.append(f'<a href="../{following.path}">{escape(label)}</a>')
         (OUT / letter.path).write_text(chapter(letter, links, published), encoding="utf-8")
     for name in ASSETS:
         shutil.copyfile(ROOT / "reader" / name, OUT / name)
