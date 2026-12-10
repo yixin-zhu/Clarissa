@@ -143,10 +143,15 @@ if (article) {
 } else {
   const catalogue = document.querySelector("#catalogue");
   const start = document.querySelector("#start");
-  const place = saved("place");
-  if (place && /^letters\/V\d{2}-(?:L\d{3}|Front)\.html(?:#p\d+)?$/.test(place)
-      && [...catalogue.querySelectorAll("a")].some(link => link.getAttribute("href") === place.split("#")[0])) {
-    start.href = place;
-    start.textContent = "继续阅读";
+  const firstPage = start.getAttribute("href");
+  const firstLabel = start.textContent;
+  const pages = new Set([...catalogue.querySelectorAll("a")].map(link => link.getAttribute("href")));
+  function updateStart() {
+    const place = saved("place") || "";
+    const match = /^([^#]+)(?:#p\d+)?$/.exec(place);
+    const canResume = match && pages.has(match[1]);
+    start.setAttribute("href", canResume ? place : firstPage);
+    start.textContent = canResume ? "继续阅读" : firstLabel;
   }
+  window.addEventListener("pageshow", updateStart);
 }
