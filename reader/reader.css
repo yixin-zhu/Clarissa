@@ -29,8 +29,13 @@ nav {gap:1.6rem}
 h1,h2,h3 {font-family:var(--serif);font-weight:600;line-height:1.3}
 .hero h1 {font-size:clamp(3.2rem,7vw,5.4rem);letter-spacing:.06em;margin:0}
 .subtitle {margin:.75rem 0 1.7rem;color:var(--muted);font:1.15rem/1.4 Georgia,serif}
-.byline {margin:0 0 1.55rem;font-size:.95rem}
-.byline span {padding:0 .4rem;color:var(--muted)}
+.byline {display:flex;flex-wrap:wrap;margin:0 0 1.55rem;font-size:.95rem}
+.byline span {white-space:nowrap}
+.byline span + span::before {content:"／";padding:0 .45rem;color:var(--muted)}
+@media(max-width:66rem) {
+  .byline {flex-direction:column}
+  .byline span + span::before {content:none}
+}
 .primary {display:inline-block;text-decoration:none;background:#722e37;color:white;padding:.72rem 1.5rem;border-radius:3px;font-weight:600}
 .primary:hover {background:#58242b;color:white}
 .letter-art {position:relative;max-width:22rem;width:100%;height:13.5rem;justify-self:center;isolation:isolate}
